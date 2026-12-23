@@ -192,6 +192,56 @@ def format_number(value: Decimal, max_decimals: int = 10) -> str:
     return sign + result
 
 
+_PASTE_JUNK = ("R$", "r$", "\u00a0", " ", "\t", "\n", "\r")
+
+
+def parse_value(text: str) -> Decimal | None:
+    """Lê um valor colado: "R$ 1.250,90", "1250,90", "1,250.90", "-3,5"...
+
+    O último separador ("," ou ".") é o decimal quando há os dois; com um só
+    tipo de separador, "1.250" e "1.250.000" são milhares e "12.5" é decimal.
+    Devolve None se não for um número.
+    """
+    t = (text or "").strip()
+    negative = False
+    if t.startswith("(") and t.endswith(")"):  # (1.250,00) = negativo
+        negative, t = True, t[1:-1]
+    for junk in _PASTE_JUNK:
+        t = t.replace(junk, "")
+    t = t.replace("\u2212", "-")
+    if t.startswith("-"):
+        negative, t = not negative, t[1:]
+    elif t.startswith("+"):
+        t = t[1:]
+    if t.endswith("-"):
+        negative, t = not negative, t[:-1]
+    if not t or any(ch not in "0123456789.," for ch in t) or not any(ch.isdigit() for ch in t):
+        return None
+    if "," in t and "." in t:
+        dec = "," if t.rfind(",") > t.rfind(".") else "."
+        thousands = "." if dec == "," else ","
+        t = t.replace(thousands, "").replace(dec, ".")
+    elif "," in t:
+        parts = t.split(",")
+        if len(parts) > 2 and all(len(p) == 3 for p in parts[1:]):
+            t = "".join(parts)  # 1,250,000
+        elif len(parts) == 2:
+            t = parts[0] + "." + parts[1]
+        else:
+            return None
+    elif "." in t:
+        parts = t.split(".")
+        if len(parts) > 2 or (len(parts[1]) == 3 and parts[0] not in ("", "0")):
+            if not all(len(p) == 3 for p in parts[1:]):
+                return None
+            t = "".join(parts)  # 1.250 / 1.250.000
+    try:
+        value = Decimal(t)
+    except InvalidOperation:
+        return None
+    return -value if negative else value
+
+
 def to_input(value: Decimal) -> str:
     """Converte um resultado para texto editável (sem separador de milhar)."""
     return format_number(value).replace(".", "")
