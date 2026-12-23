@@ -18,6 +18,19 @@ quando a janela fica larga e atalhos de teclado (números, `+ - * /`, `%`,
 A janela lembra o tamanho e a posição que você deixou (salvo em
 `%APPDATA%\CalculadoraG3\janela.json`).
 
+## Novidades da versão 1.3
+
+- **Modo loja** (menu ☰ → Loja): custo + margem dá o preço de venda e o lucro,
+  depois desconto e parcelamento com ou sem juros (tabela Price). A margem é
+  **sobre o custo**, como a % da calculadora: custo 100 + 30% = venda 130.
+  Clique num resultado para copiar.
+- **Copiar e colar**: `Ctrl+C` copia o número do visor e `Ctrl+V` aceita valores
+  como `R$ 1.250,90`, `1250,90` ou `1,250.90`.
+- **Fixar por cima** (📌): a calculadora fica na frente das outras janelas.
+- **Histórico salvo** em `%APPDATA%\CalculadoraG3\historico.json`. Botão direito
+  numa conta para dar nome, copiar o resultado, a conta inteira ou só um pedaço,
+  apagar a conta ou limpar tudo.
+
 ## Instalar no Windows
 
 1. Abra a aba **Actions** do repositório e entre no último run verde de **Calculadora Windows**.
