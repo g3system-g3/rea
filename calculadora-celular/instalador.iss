@@ -3,7 +3,7 @@
 ;   iscc instalador.iss   (depois de criar dist\Calculadora.exe com o PyInstaller)
 
 #define AppName "Calculadora G3"
-#define AppVersion "1.3.0"
+#define AppVersion "1.3.1"
 #define AppExe "Calculadora.exe"
 
 [Setup]
@@ -39,3 +39,27 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Abrir a calculadora agora"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// Fecha a calculadora antes de atualizar ou desinstalar. Sem isso o Windows
+// recusa trocar o Calculadora.exe enquanto ele está aberto (erro "código 5").
+procedure FecharCalculadora;
+var
+  ResultCode: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM {#AppExe}', '',
+    SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(800);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  FecharCalculadora;
+  Result := '';
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  FecharCalculadora;
+  Result := True;
+end;

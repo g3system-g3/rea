@@ -37,7 +37,8 @@ A janela lembra o tamanho e a posição que você deixou (salvo em
 2. Em **Artifacts**, baixe **Calculadora-Windows** e descompacte.
 3. Rode `Instalar-Calculadora.exe`. Ele cria o atalho **Calculadora G3** na área de
    trabalho e no menu Iniciar (não pede senha de administrador). Para remover, use
-   _Configurações → Aplicativos_.
+   _Configurações → Aplicativos_. Se a calculadora estiver aberta, o instalador
+   fecha ela sozinho antes de atualizar (desde a versão 1.3.1).
 
 Se preferir não instalar, o `Calculadora.exe` do mesmo pacote abre direto.
 Na primeira vez o Windows SmartScreen pode avisar que o app é desconhecido:
